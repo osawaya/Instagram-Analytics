@@ -24,10 +24,35 @@
       background: linear-gradient(45deg, #f09433, #dc2743, #bc1888);
       color: white;
       padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
     }
 
     header h1 {
       font-size: 1.4rem;
+    }
+
+    header a {
+      color: white;
+      text-decoration: none;
+      margin-left: 1rem;
+    }
+
+    header a:hover {
+      text-decoration: underline;
+    }
+
+    a.card {
+      color: inherit;
+      text-decoration: none;
+      transition: box-shadow 0.2s;
+    }
+
+    a.card:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     }
 
     main {
@@ -85,6 +110,10 @@
 
   <header>
     <h1>Instagram Analytics</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="followers.html">Followers</a>
+    </nav>
   </header>
 
   <main>
@@ -92,10 +121,10 @@
     <p>Track how your Instagram posts are doing and learn what your followers like most.</p>
 
     <div class="features">
-      <div class="card">
+      <a class="card" href="followers.html">
         <h3>Followers</h3>
-        <p>See how your follower count changes over time.</p>
-      </div>
+        <p>See who doesn't follow you back, and who you don't follow back.</p>
+      </a>
       <div class="card">
         <h3>Engagement</h3>
         <p>Compare likes and comments across your posts.</p>
