@@ -235,10 +235,11 @@
       <p>
         Choose the files from your Instagram export. They're in the folder
         <code>connections/followers_and_following</code>. Select
-        <code>followers_1.json</code> (plus <code>followers_2.json</code> and so on, if you have them)
-        and <code>following.json</code>. You can select them all at once or drag them here.
+        <code>followers_1</code> (plus <code>followers_2</code> and so on, if you have them)
+        and <code>following</code>. Either the <code>.html</code> or <code>.json</code> versions work.
+        You can select them all at once or drag them here.
       </p>
-      <input type="file" id="fileInput" accept=".json,application/json" multiple>
+      <input type="file" id="fileInput" accept=".json,.html,.htm,application/json,text/html" multiple>
       <p class="privacy" style="margin-top: 0.75rem;">🔒 Your files stay on your computer. Nothing is uploaded anywhere.</p>
       <div id="status"></div>
     </div>
@@ -317,6 +318,57 @@
       return null;
     }
 
+    // Instagram links that aren't profiles (posts, settings pages, etc.)
+    const notProfiles = new Set(["accounts", "explore", "p", "reel", "reels", "stories", "direct", "about", "legal", "privacy"]);
+
+    // Get a username from a link like https://www.instagram.com/alice
+    // or https://www.instagram.com/_u/alice
+    function usernameFromLink(href) {
+      let url;
+      try {
+        url = new URL(href);
+      } catch (err) {
+        return null;
+      }
+      if (!/^(www\.)?instagram\.com$/i.test(url.hostname)) return null;
+      const parts = url.pathname.split("/").filter(Boolean);
+      if (parts[0] === "_u") parts.shift();
+      if (parts.length !== 1 || notProfiles.has(parts[0].toLowerCase())) return null;
+      return parts[0];
+    }
+
+    // Look near a link for a date like "Nov 14, 2023" and return it in seconds.
+    function findDateNear(link) {
+      let el = link.parentElement;
+      for (let i = 0; i < 4 && el; i++) {
+        const match = el.textContent.match(/[A-Z][a-z]{2,8} \d{1,2}, \d{4}/);
+        if (match) {
+          const ms = Date.parse(match[0]);
+          return isNaN(ms) ? null : Math.floor(ms / 1000);
+        }
+        el = el.parentElement;
+      }
+      return null;
+    }
+
+    // Read the HTML version of the export. Every profile link on the page is one account.
+    function readHtmlExportFile(fileName, text) {
+      let type = null;
+      if (/^followers/i.test(fileName)) type = "followers";
+      else if (/^following/i.test(fileName)) type = "following";
+      if (!type) return null;
+
+      const doc = new DOMParser().parseFromString(text, "text/html");
+      const entries = [];
+      for (const link of doc.querySelectorAll("a[href]")) {
+        const username = usernameFromLink(link.getAttribute("href"));
+        if (username) {
+          entries.push({ string_list_data: [{ value: username, timestamp: findDateNear(link) }] });
+        }
+      }
+      return { type, entries };
+    }
+
     function addEntries(target, entries) {
       for (const entry of entries) {
         const username = getUsername(entry);
@@ -333,8 +385,11 @@
 
       for (const file of fileList) {
         try {
-          const json = JSON.parse(await file.text());
-          const result = readExportFile(file.name, json);
+          const text = await file.text();
+          const isHtml = /\.html?$/i.test(file.name) || text.trimStart().startsWith("<");
+          const result = isHtml
+            ? readHtmlExportFile(file.name, text)
+            : readExportFile(file.name, JSON.parse(text));
           if (!result) {
             skipped.push(file.name);
           } else if (result.type === "followers") {
@@ -348,13 +403,13 @@
       }
 
       const missing = [];
-      if (followers.size === 0) missing.push("followers_1.json");
-      if (following.size === 0) missing.push("following.json");
+      if (followers.size === 0) missing.push("followers_1");
+      if (following.size === 0) missing.push("following");
 
       if (missing.length > 0) {
         status.className = "error";
         status.textContent = "Still need: " + missing.join(" and ") +
-          ". Make sure the export was in JSON format, not HTML." +
+          " (the .html or .json file from your export)." +
           (skipped.length ? " Couldn't read: " + skipped.join(", ") + "." : "");
         document.getElementById("results").style.display = "none";
         return;
