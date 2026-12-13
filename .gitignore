@@ -1,0 +1,7 @@
+# Keep personal Instagram export data out of this public repo
+*.json
+*.zip
+followers_*.html
+following.html
+connections/
+instagram-*/

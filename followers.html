@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Follower Reciprocation | Instagram Analytics</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #222;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(45deg, #f09433, #dc2743, #bc1888);
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+    }
+
+    header a {
+      color: white;
+      text-decoration: none;
+      margin-left: 1rem;
+    }
+
+    header a:hover {
+      text-decoration: underline;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .intro {
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    .upload {
+      background: white;
+      border: 2px dashed #ccc;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .upload.dragging {
+      border-color: #dc2743;
+      background: #fff5f7;
+    }
+
+    .upload p {
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 0.75rem;
+    }
+
+    .upload code {
+      background: #f0f0f0;
+      padding: 0.1rem 0.3rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    .privacy {
+      font-size: 0.9rem;
+      color: #2e7d32;
+    }
+
+    #status {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+    }
+
+    #status.error {
+      color: #c62828;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .stat .number {
+      font-size: 1.8rem;
+      font-weight: bold;
+    }
+
+    .stat .label {
+      color: #555;
+      font-size: 0.9rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .tabs button {
+      border: 1px solid #ccc;
+      background: white;
+      border-radius: 20px;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .tabs button.active {
+      background: #222;
+      color: white;
+      border-color: #222;
+    }
+
+    #search {
+      width: 100%;
+      padding: 0.6rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .list-description {
+      color: #555;
+      margin-bottom: 0.75rem;
+    }
+
+    ul.accounts {
+      list-style: none;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+
+    ul.accounts li {
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    ul.accounts li:last-child {
+      border-bottom: none;
+    }
+
+    ul.accounts a {
+      color: #bc1888;
+      text-decoration: none;
+    }
+
+    ul.accounts a:hover {
+      text-decoration: underline;
+    }
+
+    ul.accounts .date {
+      color: #888;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .empty {
+      padding: 1rem;
+      color: #888;
+    }
+
+    #results {
+      display: none;
+    }
+
+    footer {
+      background: #222;
+      color: #ccc;
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Instagram Analytics</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="followers.html">Followers</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2>Follower Reciprocation</h2>
+    <p class="intro">See who doesn't follow you back, who you don't follow back, and your mutual follows.</p>
+
+    <div class="upload" id="dropZone">
+      <p>
+        Choose the files from your Instagram export. They're in the folder
+        <code>connections/followers_and_following</code>. Select
+        <code>followers_1</code> (plus <code>followers_2</code> and so on, if you have them)
+        and <code>following</code>. Either the <code>.html</code> or <code>.json</code> versions work.
+        You can select them all at once or drag them here.
+      </p>
+      <input type="file" id="fileInput" accept=".json,.html,.htm,application/json,text/html" multiple>
+      <p class="privacy" style="margin-top: 0.75rem;">🔒 Your files stay on your computer. Nothing is uploaded anywhere.</p>
+      <div id="status"></div>
+    </div>
+
+    <div id="results">
+      <div class="stats">
+        <div class="stat"><div class="number" id="countFollowers">0</div><div class="label">Followers</div></div>
+        <div class="stat"><div class="number" id="countFollowing">0</div><div class="label">Following</div></div>
+        <div class="stat"><div class="number" id="countMutual">0</div><div class="label">Mutuals</div></div>
+        <div class="stat"><div class="number" id="countRatio">0%</div><div class="label">Follow-back rate</div></div>
+      </div>
+
+      <div class="tabs">
+        <button data-list="notFollowingBack" class="active">Don't follow you back (<span id="tabNotFollowingBack">0</span>)</button>
+        <button data-list="youDontFollowBack">You don't follow back (<span id="tabYouDontFollowBack">0</span>)</button>
+        <button data-list="mutual">Mutuals (<span id="tabMutual">0</span>)</button>
+      </div>
+
+      <input type="text" id="search" placeholder="Search usernames...">
+      <p class="list-description" id="listDescription"></p>
+      <ul class="accounts" id="accountList"></ul>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Olivia</p>
+  </footer>
+
+  <script>
+    // Lists built from the uploaded files.
+    // Each is a Map of username -> date followed (in seconds), so duplicates are removed.
+    let followers = new Map();
+    let following = new Map();
+    let lists = { notFollowingBack: [], youDontFollowBack: [], mutual: [] };
+    let currentList = "notFollowingBack";
+
+    const descriptions = {
+      notFollowingBack: "Accounts you follow that don't follow you back. Dates show when you followed them.",
+      youDontFollowBack: "Accounts that follow you, but you don't follow back. Dates show when they followed you.",
+      mutual: "Accounts where you both follow each other."
+    };
+
+    // Pull the username out of one entry in Instagram's export.
+    // The format has changed over the years, so try a few places.
+    function getUsername(entry) {
+      const data = (entry.string_list_data && entry.string_list_data[0]) || {};
+      if (data.value) return data.value;
+      if (entry.title) return entry.title;
+      if (data.href) {
+        const parts = data.href.replace(/\/+$/, "").split("/");
+        return parts[parts.length - 1].replace(/^_u\//, "");
+      }
+      return null;
+    }
+
+    function getTimestamp(entry) {
+      const data = (entry.string_list_data && entry.string_list_data[0]) || {};
+      return data.timestamp || null;
+    }
+
+    // Work out whether a file is a followers file or a following file,
+    // and return its list of entries.
+    function readExportFile(fileName, json) {
+      if (json && Array.isArray(json.relationships_following)) {
+        return { type: "following", entries: json.relationships_following };
+      }
+      if (json && Array.isArray(json.relationships_followers)) {
+        return { type: "followers", entries: json.relationships_followers };
+      }
+      if (Array.isArray(json) && /^followers/i.test(fileName)) {
+        return { type: "followers", entries: json };
+      }
+      if (Array.isArray(json) && /^following/i.test(fileName)) {
+        return { type: "following", entries: json };
+      }
+      return null;
+    }
+
+    // Instagram links that aren't profiles (posts, settings pages, etc.)
+    const notProfiles = new Set(["accounts", "explore", "p", "reel", "reels", "stories", "direct", "about", "legal", "privacy"]);
+
+    // Get a username from a link like https://www.instagram.com/alice
+    // or https://www.instagram.com/_u/alice
+    function usernameFromLink(href) {
+      let url;
+      try {
+        url = new URL(href);
+      } catch (err) {
+        return null;
+      }
+      if (!/^(www\.)?instagram\.com$/i.test(url.hostname)) return null;
+      const parts = url.pathname.split("/").filter(Boolean);
+      if (parts[0] === "_u") parts.shift();
+      if (parts.length !== 1 || notProfiles.has(parts[0].toLowerCase())) return null;
+      return parts[0];
+    }
+
+    // Look near a link for a date like "Nov 14, 2023" and return it in seconds.
+    function findDateNear(link) {
+      let el = link.parentElement;
+      for (let i = 0; i < 4 && el; i++) {
+        const match = el.textContent.match(/[A-Z][a-z]{2,8} \d{1,2}, \d{4}/);
+        if (match) {
+          const ms = Date.parse(match[0]);
+          return isNaN(ms) ? null : Math.floor(ms / 1000);
+        }
+        el = el.parentElement;
+      }
+      return null;
+    }
+
+    // Read the HTML version of the export. Every profile link on the page is one account.
+    function readHtmlExportFile(fileName, text) {
+      let type = null;
+      if (/^followers/i.test(fileName)) type = "followers";
+      else if (/^following/i.test(fileName)) type = "following";
+      if (!type) return null;
+
+      const doc = new DOMParser().parseFromString(text, "text/html");
+      const entries = [];
+      for (const link of doc.querySelectorAll("a[href]")) {
+        const username = usernameFromLink(link.getAttribute("href"));
+        if (username) {
+          entries.push({ string_list_data: [{ value: username, timestamp: findDateNear(link) }] });
+        }
+      }
+      return { type, entries };
+    }
+
+    function addEntries(target, entries) {
+      for (const entry of entries) {
+        const username = getUsername(entry);
+        if (username) target.set(username.toLowerCase(), getTimestamp(entry));
+      }
+    }
+
+    async function handleFiles(fileList) {
+      const status = document.getElementById("status");
+      status.className = "";
+      followers = new Map();
+      following = new Map();
+      const skipped = [];
+
+      for (const file of fileList) {
+        try {
+          const text = await file.text();
+          const isHtml = /\.html?$/i.test(file.name) || text.trimStart().startsWith("<");
+          const result = isHtml
+            ? readHtmlExportFile(file.name, text)
+            : readExportFile(file.name, JSON.parse(text));
+          if (!result) {
+            skipped.push(file.name);
+          } else if (result.type === "followers") {
+            addEntries(followers, result.entries);
+          } else {
+            addEntries(following, result.entries);
+          }
+        } catch (err) {
+          skipped.push(file.name);
+        }
+      }
+
+      const missing = [];
+      if (followers.size === 0) missing.push("followers_1");
+      if (following.size === 0) missing.push("following");
+
+      if (missing.length > 0) {
+        status.className = "error";
+        status.textContent = "Still need: " + missing.join(" and ") +
+          " (the .html or .json file from your export)." +
+          (skipped.length ? " Couldn't read: " + skipped.join(", ") + "." : "");
+        document.getElementById("results").style.display = "none";
+        return;
+      }
+
+      status.textContent = "Loaded " + followers.size + " followers and " + following.size + " accounts you follow." +
+        (skipped.length ? " Skipped: " + skipped.join(", ") + "." : "");
+      compare();
+    }
+
+    function compare() {
+      lists.notFollowingBack = [];
+      lists.youDontFollowBack = [];
+      lists.mutual = [];
+
+      for (const [name, time] of following) {
+        if (followers.has(name)) {
+          lists.mutual.push({ name, time: followers.get(name) });
+        } else {
+          lists.notFollowingBack.push({ name, time });
+        }
+      }
+      for (const [name, time] of followers) {
+        if (!following.has(name)) {
+          lists.youDontFollowBack.push({ name, time });
+        }
+      }
+
+      for (const key in lists) {
+        lists[key].sort((a, b) => a.name.localeCompare(b.name));
+      }
+
+      const rate = following.size ? Math.round((lists.mutual.length / following.size) * 100) : 0;
+      document.getElementById("countFollowers").textContent = followers.size;
+      document.getElementById("countFollowing").textContent = following.size;
+      document.getElementById("countMutual").textContent = lists.mutual.length;
+      document.getElementById("countRatio").textContent = rate + "%";
+      document.getElementById("tabNotFollowingBack").textContent = lists.notFollowingBack.length;
+      document.getElementById("tabYouDontFollowBack").textContent = lists.youDontFollowBack.length;
+      document.getElementById("tabMutual").textContent = lists.mutual.length;
+
+      document.getElementById("results").style.display = "block";
+      showList();
+    }
+
+    function formatDate(seconds) {
+      if (!seconds) return "";
+      return new Date(seconds * 1000).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    }
+
+    function showList() {
+      const search = document.getElementById("search").value.trim().toLowerCase();
+      const listEl = document.getElementById("accountList");
+      const items = lists[currentList].filter(item => item.name.includes(search));
+
+      document.getElementById("listDescription").textContent = descriptions[currentList];
+      listEl.innerHTML = "";
+
+      if (items.length === 0) {
+        const li = document.createElement("li");
+        li.className = "empty";
+        li.textContent = search ? "No matches." : "Nobody here!";
+        listEl.appendChild(li);
+        return;
+      }
+
+      for (const item of items) {
+        const li = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = "https://www.instagram.com/" + encodeURIComponent(item.name) + "/";
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = "@" + item.name;
+        const date = document.createElement("span");
+        date.className = "date";
+        date.textContent = formatDate(item.time);
+        li.appendChild(link);
+        li.appendChild(date);
+        listEl.appendChild(li);
+      }
+    }
+
+    // File picker
+    document.getElementById("fileInput").addEventListener("change", e => handleFiles(e.target.files));
+
+    // Drag and drop
+    const dropZone = document.getElementById("dropZone");
+    dropZone.addEventListener("dragover", e => {
+      e.preventDefault();
+      dropZone.classList.add("dragging");
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragging"));
+    dropZone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropZone.classList.remove("dragging");
+      handleFiles(e.dataTransfer.files);
+    });
+
+    // Tabs
+    document.querySelectorAll(".tabs button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+        button.classList.add("active");
+        currentList = button.dataset.list;
+        showList();
+      });
+    });
+
+    // Search
+    document.getElementById("search").addEventListener("input", showList);
+  </script>
+
+</body>
+</html>
