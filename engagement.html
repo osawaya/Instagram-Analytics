@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Engagement | Instagram Analytics</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #222;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(45deg, #f09433, #dc2743, #bc1888);
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+    }
+
+    header a {
+      color: white;
+      text-decoration: none;
+      margin-left: 1rem;
+    }
+
+    header a:hover {
+      text-decoration: underline;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .intro {
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    section {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    section p {
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 0.75rem;
+    }
+
+    code {
+      background: #f0f0f0;
+      padding: 0.1rem 0.3rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    .privacy {
+      font-size: 0.9rem;
+      color: #2e7d32;
+    }
+
+    .status {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+    }
+
+    .status.error {
+      color: #c62828;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    input[type="number"], input[type="date"], input[type="text"], textarea {
+      padding: 0.5rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+
+    button {
+      border: 1px solid #ccc;
+      background: white;
+      border-radius: 6px;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    button.primary {
+      background: #222;
+      color: white;
+      border-color: #222;
+    }
+
+    button.link {
+      border: none;
+      background: none;
+      color: #c62828;
+      padding: 0.25rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .stat .number {
+      font-size: 1.8rem;
+      font-weight: bold;
+    }
+
+    .stat .label {
+      color: #555;
+      font-size: 0.9rem;
+    }
+
+    /* Chart */
+    .chart-wrap {
+      position: relative;
+    }
+
+    #chart {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    #chart .grid {
+      stroke: #eee;
+      stroke-width: 1;
+    }
+
+    #chart .axis-label {
+      fill: #888;
+      font-size: 12px;
+    }
+
+    #chart .bar {
+      fill: #c13584;
+      pointer-events: none;
+    }
+
+    #chart .bar-hit {
+      fill: transparent;
+      cursor: pointer;
+    }
+
+    #chart .bar.highlight {
+      fill: #8e2462;
+    }
+
+    #chart .avg-line {
+      stroke: #666;
+      stroke-width: 1.5;
+      stroke-dasharray: 6 4;
+    }
+
+    #chart .avg-label {
+      fill: #555;
+      font-size: 12px;
+    }
+
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: #222;
+      color: white;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      max-width: 260px;
+      display: none;
+      z-index: 10;
+    }
+
+    .chart-empty {
+      color: #888;
+      padding: 2rem 0;
+      text-align: center;
+    }
+
+    /* Post table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.5rem;
+      border-bottom: 1px solid #eee;
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 0.85rem;
+      color: #555;
+      white-space: nowrap;
+    }
+
+    td.date {
+      white-space: nowrap;
+      color: #555;
+      font-size: 0.9rem;
+    }
+
+    td.caption {
+      font-size: 0.9rem;
+      max-width: 320px;
+    }
+
+    td input[type="number"] {
+      width: 90px;
+    }
+
+    td.rate {
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    tr.top td {
+      background: #fff5f7;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+    }
+
+    ul.accounts {
+      list-style: none;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    ul.accounts li {
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid #eee;
+    }
+
+    ul.accounts li:last-child {
+      border-bottom: none;
+    }
+
+    ul.accounts a {
+      color: #bc1888;
+      text-decoration: none;
+    }
+
+    footer {
+      background: #222;
+      color: #ccc;
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Instagram Analytics</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="followers.html">Followers</a>
+      <a href="engagement.html">Engagement</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2>Engagement</h2>
+    <p class="intro">
+      Load your posts, type in each post's likes and comments, and see how your posts perform.
+      Everything you enter is saved in this browser, so you only need to do it once.
+    </p>
+    <p class="privacy" style="margin-bottom: 1.5rem;">🔒 Your files and numbers stay on your computer. Nothing is uploaded anywhere.</p>
+
+    <!-- Step 1: posts -->
+    <section>
+      <h3>1. Load your posts</h3>
+      <p>
+        In your Instagram export, find <code>posts_1</code> (usually in
+        <code>your_instagram_activity/media</code> or <code>your_instagram_activity/content</code>).
+        The <code>.html</code> or <code>.json</code> version both work.
+      </p>
+      <input type="file" id="postsInput" accept=".json,.html,.htm,application/json,text/html" multiple>
+      <div class="status" id="postsStatus"></div>
+      <p style="margin-top: 1rem; margin-bottom: 0.5rem;">Missing a post? Add it by hand:</p>
+      <div class="row">
+        <input type="date" id="manualDate">
+        <input type="text" id="manualCaption" placeholder="Caption or short description" style="flex: 1; min-width: 200px;">
+        <button id="manualAdd">Add post</button>
+      </div>
+    </section>
+
+    <!-- Step 2: followers count -->
+    <section>
+      <h3>2. Your follower count</h3>
+      <p>Used to work out the engagement rate: (likes + comments) ÷ followers.</p>
+      <div class="row">
+        <input type="number" id="followerCount" min="0" placeholder="e.g. 850">
+        <span>followers</span>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <div class="stats">
+      <div class="stat"><div class="number" id="statPosts">0</div><div class="label">Posts with numbers</div></div>
+      <div class="stat"><div class="number" id="statLikes">–</div><div class="label">Avg likes</div></div>
+      <div class="stat"><div class="number" id="statComments">–</div><div class="label">Avg comments</div></div>
+      <div class="stat"><div class="number" id="statRate">–</div><div class="label">Avg engagement rate</div></div>
+    </div>
+
+    <section>
+      <h3>Engagement rate per post</h3>
+      <p id="chartNote">Hover a bar to see the post. The dashed line is your average.</p>
+      <div class="chart-wrap" id="chartWrap">
+        <svg id="chart" role="img" aria-label="Engagement rate per post"></svg>
+        <div class="tooltip" id="tooltip"></div>
+      </div>
+    </section>
+
+    <!-- Step 3: enter numbers -->
+    <section>
+      <h3>3. Enter likes and comments</h3>
+      <p>Find the numbers on each post (or in its Insights). Your best post is highlighted.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Post</th>
+              <th>Likes</th>
+              <th>Comments</th>
+              <th>Engagement</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="postTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Step 4: quiet followers -->
+    <section>
+      <h3>4. Followers who never interact (optional)</h3>
+      <p>
+        Load your followers files (the same <code>followers_1</code> files you used on the Followers page),
+        then paste the usernames of people who liked or commented on your posts, one per line.
+        The more posts you include, the more accurate this gets.
+      </p>
+      <input type="file" id="followersInput" accept=".json,.html,.htm,application/json,text/html" multiple>
+      <div class="status" id="followersStatus"></div>
+      <textarea id="interactors" placeholder="alice&#10;bob&#10;carol" style="margin-top: 1rem;"></textarea>
+      <p class="status" id="quietSummary"></p>
+      <ul class="accounts" id="quietList"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Olivia</p>
+  </footer>
+
+  <script>
+    // ---------- Saving and loading (in this browser only) ----------
+
+    const STORAGE_KEY = "igEngagementData";
+
+    // posts: [{ id, time (seconds), caption }]
+    // numbers: { postId: { likes, comments } }
+    let data = { posts: [], numbers: {}, followerCount: "", interactors: "" };
+    let followers = new Set();
+
+    function loadSaved() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved) data = Object.assign(data, saved);
+      } catch (err) {
+        // Storage isn't available (private window, etc.). The page still works, it just won't remember.
+      }
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (err) {
+        // Ignore; see above.
+      }
+    }
+
+    // ---------- Reading posts from the export ----------
+
+    // Instagram's JSON export stores emoji and accents in a broken way
+    // (e.g. "cafÃ©" instead of "café"). This turns them back into normal text.
+    function fixText(text) {
+      if (!text) return "";
+      try {
+        return decodeURIComponent(escape(text));
+      } catch (err) {
+        return text;
+      }
+    }
+
+    function makeId(time, caption) {
+      return time + "|" + caption.slice(0, 30);
+    }
+
+    function readPostsJson(json) {
+      const items = Array.isArray(json) ? json : (json.ig_posts || json.posts || []);
+      const posts = [];
+      for (const item of items) {
+        const media = (item.media && item.media[0]) || {};
+        const time = item.creation_timestamp || media.creation_timestamp;
+        if (!time) continue;
+        const caption = fixText(item.title || media.title || "");
+        posts.push({ id: makeId(time, caption), time, caption });
+      }
+      return posts;
+    }
+
+    // Matches dates like "Nov 14, 2023" or "November 14, 2023"
+    const DATE_PATTERN = /(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}, \d{4}/;
+
+    // Get each separate piece of text inside an element.
+    function textPieces(element) {
+      const pieces = [];
+      const walker = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const piece = walker.currentNode.textContent.replace(/\s+/g, " ").trim();
+        if (piece) pieces.push(piece);
+      }
+      return pieces;
+    }
+
+    // In the HTML export, each post is a block with a caption, pictures, and a date.
+    function readPostsHtml(text) {
+      const doc = new DOMParser().parseFromString(text, "text/html");
+      const container = doc.querySelector("[role='main']") || doc.body;
+      const posts = [];
+      for (const block of container.children) {
+        const pieces = textPieces(block);
+        const datePiece = pieces.find(p => DATE_PATTERN.test(p));
+        if (!datePiece) continue;
+        const ms = Date.parse(datePiece.match(DATE_PATTERN)[0]);
+        if (isNaN(ms)) continue;
+        const time = Math.floor(ms / 1000);
+        // The caption is every other piece of text in the block.
+        const caption = pieces.filter(p => p !== datePiece).join(" ");
+        posts.push({ id: makeId(time, caption), time, caption });
+      }
+      return posts;
+    }
+
+    async function handlePostFiles(files) {
+      const status = document.getElementById("postsStatus");
+      status.className = "status";
+      let found = [];
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          const isHtml = /\.html?$/i.test(file.name) || text.trimStart().startsWith("<");
+          found = found.concat(isHtml ? readPostsHtml(text) : readPostsJson(JSON.parse(text)));
+        } catch (err) {
+          // Skip files we can't read.
+        }
+      }
+
+      if (found.length === 0) {
+        status.className = "status error";
+        status.textContent = "Couldn't find any posts in that file. Make sure it's posts_1 from your export, or add posts by hand below.";
+        return;
+      }
+
+      // Add new posts, keeping any we already have (and their numbers).
+      const existing = new Set(data.posts.map(p => p.id));
+      let added = 0;
+      for (const post of found) {
+        if (!existing.has(post.id)) {
+          data.posts.push(post);
+          existing.add(post.id);
+          added++;
+        }
+      }
+      save();
+      status.textContent = "Found " + found.length + " posts (" + added + " new).";
+      renderAll();
+    }
+
+    function addManualPost() {
+      const dateValue = document.getElementById("manualDate").value;
+      const caption = document.getElementById("manualCaption").value.trim();
+      if (!dateValue) {
+        alertStatus("postsStatus", "Pick a date for the post first.");
+        return;
+      }
+      const time = Math.floor(new Date(dateValue + "T12:00:00").getTime() / 1000);
+      const id = makeId(time, caption) + "|manual" + Date.now();
+      data.posts.push({ id, time, caption: caption || "(no caption)" });
+      document.getElementById("manualCaption").value = "";
+      save();
+      renderAll();
+    }
+
+    function alertStatus(id, message) {
+      const el = document.getElementById(id);
+      el.className = "status error";
+      el.textContent = message;
+    }
+
+    // ---------- Calculations ----------
+
+    function getFollowerCount() {
+      const n = parseInt(data.followerCount, 10);
+      return n > 0 ? n : 0;
+    }
+
+    // Posts that have numbers typed in, oldest first, with their engagement rate.
+    function postsWithNumbers() {
+      const followerCount = getFollowerCount();
+      return data.posts
+        .filter(p => data.numbers[p.id] && data.numbers[p.id].likes !== "" && data.numbers[p.id].likes != null)
+        .map(p => {
+          const likes = Number(data.numbers[p.id].likes) || 0;
+          const comments = Number(data.numbers[p.id].comments) || 0;
+          const rate = followerCount ? ((likes + comments) / followerCount) * 100 : null;
+          return Object.assign({}, p, { likes, comments, rate });
+        })
+        .sort((a, b) => a.time - b.time);
+    }
+
+    function formatDate(seconds) {
+      return new Date(seconds * 1000).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    }
+
+    function formatRate(rate) {
+      return rate == null ? "–" : rate.toFixed(1) + "%";
+    }
+
+    function shorten(text, length) {
+      return text.length > length ? text.slice(0, length - 1) + "…" : text;
+    }
+
+    // ---------- Drawing the page ----------
+
+    function renderStats(list) {
+      document.getElementById("statPosts").textContent = list.length;
+      if (list.length === 0) {
+        ["statLikes", "statComments", "statRate"].forEach(id => document.getElementById(id).textContent = "–");
+        return;
+      }
+      const avg = key => list.reduce((sum, p) => sum + p[key], 0) / list.length;
+      document.getElementById("statLikes").textContent = Math.round(avg("likes"));
+      document.getElementById("statComments").textContent = Math.round(avg("comments"));
+      document.getElementById("statRate").textContent = getFollowerCount() ? formatRate(avg("rate")) : "Add followers";
+    }
+
+    function renderTable(list) {
+      const tbody = document.getElementById("postTable");
+      tbody.innerHTML = "";
+
+      const posts = data.posts.slice().sort((a, b) => b.time - a.time); // newest first
+      if (posts.length === 0) {
+        const row = document.createElement("tr");
+        row.innerHTML = '<td colspan="6" style="color:#888; padding:1rem;">No posts yet. Load posts_1 above or add one by hand.</td>';
+        tbody.appendChild(row);
+        return;
+      }
+
+      for (const post of posts) {
+        const numbers = data.numbers[post.id] || { likes: "", comments: "" };
+        const row = document.createElement("tr");
+        row.dataset.id = post.id;
+
+        const dateCell = document.createElement("td");
+        dateCell.className = "date";
+        dateCell.textContent = formatDate(post.time);
+
+        const captionCell = document.createElement("td");
+        captionCell.className = "caption";
+        captionCell.textContent = shorten(post.caption || "(no caption)", 90);
+        captionCell.title = post.caption;
+
+        const likesCell = document.createElement("td");
+        const likesInput = document.createElement("input");
+        likesInput.type = "number";
+        likesInput.min = "0";
+        likesInput.value = numbers.likes;
+        likesInput.setAttribute("aria-label", "Likes for post on " + formatDate(post.time));
+        likesCell.appendChild(likesInput);
+
+        const commentsCell = document.createElement("td");
+        const commentsInput = document.createElement("input");
+        commentsInput.type = "number";
+        commentsInput.min = "0";
+        commentsInput.value = numbers.comments;
+        commentsInput.setAttribute("aria-label", "Comments for post on " + formatDate(post.time));
+        commentsCell.appendChild(commentsInput);
+
+        const rateCell = document.createElement("td");
+        rateCell.className = "rate";
+        const found = list.find(p => p.id === post.id);
+        rateCell.textContent = found ? formatRate(found.rate) : "";
+
+        const removeCell = document.createElement("td");
+        const removeButton = document.createElement("button");
+        removeButton.className = "link";
+        removeButton.textContent = "Remove";
+        removeButton.addEventListener("click", () => {
+          data.posts = data.posts.filter(p => p.id !== post.id);
+          delete data.numbers[post.id];
+          save();
+          renderAll();
+        });
+        removeCell.appendChild(removeButton);
+
+        // Save as you type, then update the stats and chart (not the table, so typing isn't interrupted).
+        const onChange = () => {
+          data.numbers[post.id] = { likes: likesInput.value, comments: commentsInput.value };
+          save();
+          const updated = postsWithNumbers();
+          const match = updated.find(p => p.id === post.id);
+          rateCell.textContent = match ? formatRate(match.rate) : "";
+          renderStats(updated);
+          renderChart(updated);
+          highlightTopPost(updated);
+        };
+        likesInput.addEventListener("input", onChange);
+        commentsInput.addEventListener("input", onChange);
+
+        row.append(dateCell, captionCell, likesCell, commentsCell, rateCell, removeCell);
+        tbody.appendChild(row);
+      }
+      highlightTopPost(list);
+    }
+
+    // Highlight the post with the most likes + comments.
+    function highlightTopPost(list) {
+      let topId = null;
+      let topScore = -1;
+      for (const p of list) {
+        const score = p.likes + p.comments;
+        if (score > topScore) {
+          topScore = score;
+          topId = p.id;
+        }
+      }
+      document.querySelectorAll("#postTable tr").forEach(row => {
+        row.classList.toggle("top", list.length > 1 && row.dataset.id === topId);
+      });
+    }
+
+    function renderChart(list) {
+      const svg = document.getElementById("chart");
+      const note = document.getElementById("chartNote");
+      const ns = "http://www.w3.org/2000/svg";
+      svg.innerHTML = "";
+
+      const followerCount = getFollowerCount();
+      if (list.length === 0 || !followerCount) {
+        svg.setAttribute("viewBox", "0 0 800 80");
+        const msg = document.createElementNS(ns, "text");
+        msg.setAttribute("x", 400);
+        msg.setAttribute("y", 45);
+        msg.setAttribute("text-anchor", "middle");
+        msg.setAttribute("class", "axis-label");
+        msg.textContent = !followerCount
+          ? "Enter your follower count to see the chart."
+          : "Enter likes and comments for at least one post to see the chart.";
+        svg.appendChild(msg);
+        note.style.display = "none";
+        return;
+      }
+      note.style.display = "";
+
+      const width = 800;
+      const height = 300;
+      const pad = { top: 20, right: 90, bottom: 36, left: 48 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+      svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+
+      const maxRate = Math.max(...list.map(p => p.rate));
+      const step = niceStep(maxRate / 4);
+      const yMax = Math.max(step, Math.ceil(maxRate / step) * step);
+      const y = value => pad.top + plotH - (value / yMax) * plotH;
+
+      // Gridlines and y-axis labels
+      for (let v = 0; v <= yMax + step / 2; v += step) {
+        const line = document.createElementNS(ns, "line");
+        line.setAttribute("x1", pad.left);
+        line.setAttribute("x2", pad.left + plotW);
+        line.setAttribute("y1", y(v));
+        line.setAttribute("y2", y(v));
+        line.setAttribute("class", "grid");
+        svg.appendChild(line);
+
+        const label = document.createElementNS(ns, "text");
+        label.setAttribute("x", pad.left - 8);
+        label.setAttribute("y", y(v) + 4);
+        label.setAttribute("text-anchor", "end");
+        label.setAttribute("class", "axis-label");
+        label.textContent = formatTick(v, step) + "%";
+        svg.appendChild(label);
+      }
+
+      // Bars (columns), oldest on the left
+      const slot = plotW / list.length;
+      const barW = Math.max(2, Math.min(24, slot - 2));
+      const radius = Math.min(4, barW / 2);
+      const tooltip = document.getElementById("tooltip");
+      const wrap = document.getElementById("chartWrap");
+
+      list.forEach((post, i) => {
+        const cx = pad.left + slot * i + slot / 2;
+        const top = y(post.rate);
+        const barH = Math.max(0, y(0) - top);
+
+        // Invisible, wider hit area so small bars are easy to hover
+        const hit = document.createElementNS(ns, "rect");
+        hit.setAttribute("x", pad.left + slot * i);
+        hit.setAttribute("y", pad.top);
+        hit.setAttribute("width", slot);
+        hit.setAttribute("height", plotH);
+        hit.setAttribute("class", "bar-hit");
+        svg.appendChild(hit);
+
+        // Rounded top, square bottom
+        const bar = document.createElementNS(ns, "path");
+        const r = Math.min(radius, barH);
+        const x0 = cx - barW / 2;
+        const x1 = cx + barW / 2;
+        bar.setAttribute("d",
+          "M" + x0 + "," + y(0) +
+          " L" + x0 + "," + (top + r) +
+          " Q" + x0 + "," + top + " " + (x0 + r) + "," + top +
+          " L" + (x1 - r) + "," + top +
+          " Q" + x1 + "," + top + " " + x1 + "," + (top + r) +
+          " L" + x1 + "," + y(0) + " Z");
+        bar.setAttribute("class", "bar");
+        svg.appendChild(bar);
+
+        hit.addEventListener("mousemove", event => {
+          bar.classList.add("highlight");
+          tooltip.innerHTML = "";
+          const lines = [
+            ["strong", formatDate(post.time)],
+            ["div", shorten(post.caption || "(no caption)", 60)],
+            ["div", post.likes + " likes · " + post.comments + " comments"],
+            ["div", "Engagement: " + formatRate(post.rate)]
+          ];
+          for (const [tag, text] of lines) {
+            const el = document.createElement(tag);
+            el.textContent = text;
+            tooltip.appendChild(el);
+          }
+          tooltip.style.display = "block";
+          const box = wrap.getBoundingClientRect();
+          let left = event.clientX - box.left + 12;
+          if (left + tooltip.offsetWidth > box.width) left = event.clientX - box.left - tooltip.offsetWidth - 12;
+          tooltip.style.left = left + "px";
+          tooltip.style.top = (event.clientY - box.top - 10) + "px";
+        });
+        hit.addEventListener("mouseleave", () => {
+          bar.classList.remove("highlight");
+          tooltip.style.display = "none";
+        });
+      });
+
+      // Average line, labeled at the right end
+      const avg = list.reduce((sum, p) => sum + p.rate, 0) / list.length;
+      const avgLine = document.createElementNS(ns, "line");
+      avgLine.setAttribute("x1", pad.left);
+      avgLine.setAttribute("x2", pad.left + plotW);
+      avgLine.setAttribute("y1", y(avg));
+      avgLine.setAttribute("y2", y(avg));
+      avgLine.setAttribute("class", "avg-line");
+      svg.appendChild(avgLine);
+
+      const avgLabel = document.createElementNS(ns, "text");
+      avgLabel.setAttribute("x", pad.left + plotW + 6);
+      avgLabel.setAttribute("y", y(avg) + 4);
+      avgLabel.setAttribute("class", "avg-label");
+      avgLabel.textContent = "Avg " + formatRate(avg);
+      svg.appendChild(avgLabel);
+
+      // Date labels under the first and last bars
+      const dateLabel = (post, i, anchor) => {
+        const t = document.createElementNS(ns, "text");
+        t.setAttribute("x", pad.left + slot * i + slot / 2);
+        t.setAttribute("y", height - 12);
+        t.setAttribute("text-anchor", anchor);
+        t.setAttribute("class", "axis-label");
+        t.textContent = formatDate(post.time);
+        svg.appendChild(t);
+      };
+      dateLabel(list[0], 0, list.length === 1 ? "middle" : "start");
+      if (list.length > 1) dateLabel(list[list.length - 1], list.length - 1, "end");
+    }
+
+    // Pick a round number for the gridline spacing (1, 2, 2.5, 5, 10...).
+    function niceStep(raw) {
+      if (raw <= 0) return 1;
+      const power = Math.pow(10, Math.floor(Math.log10(raw)));
+      const n = raw / power;
+      const nice = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
+      return nice * power;
+    }
+
+    function formatTick(value, step) {
+      return step < 1 ? value.toFixed(step < 0.1 ? 2 : 1) : String(Math.round(value * 10) / 10);
+    }
+
+    // ---------- Followers who never interact ----------
+
+    const notProfiles = new Set(["accounts", "explore", "p", "reel", "reels", "stories", "direct", "about", "legal", "privacy"]);
+
+    function usernameFromLink(href) {
+      let url;
+      try {
+        url = new URL(href);
+      } catch (err) {
+        return null;
+      }
+      if (!/^(www\.)?instagram\.com$/i.test(url.hostname)) return null;
+      const parts = url.pathname.split("/").filter(Boolean);
+      if (parts[0] === "_u") parts.shift();
+      if (parts.length !== 1 || notProfiles.has(parts[0].toLowerCase())) return null;
+      return parts[0];
+    }
+
+    function readFollowersFile(fileName, text) {
+      const names = [];
+      if (/\.html?$/i.test(fileName) || text.trimStart().startsWith("<")) {
+        const doc = new DOMParser().parseFromString(text, "text/html");
+        for (const link of doc.querySelectorAll("a[href]")) {
+          const name = usernameFromLink(link.getAttribute("href"));
+          if (name) names.push(name);
+        }
+        return names;
+      }
+      const json = JSON.parse(text);
+      const entries = Array.isArray(json) ? json : (json.relationships_followers || []);
+      for (const entry of entries) {
+        const info = (entry.string_list_data && entry.string_list_data[0]) || {};
+        const name = info.value || entry.title || (info.href && usernameFromLink(info.href));
+        if (name) names.push(name);
+      }
+      return names;
+    }
+
+    async function handleFollowerFiles(files) {
+      const status = document.getElementById("followersStatus");
+      status.className = "status";
+      followers = new Set();
+      for (const file of files) {
+        if (!/^followers/i.test(file.name)) continue;
+        try {
+          readFollowersFile(file.name, await file.text()).forEach(n => followers.add(n.toLowerCase()));
+        } catch (err) {
+          // Skip files we can't read.
+        }
+      }
+      if (followers.size === 0) {
+        status.className = "status error";
+        status.textContent = "Couldn't find followers in those files. Pick followers_1 (and followers_2, etc.).";
+      } else {
+        status.textContent = "Loaded " + followers.size + " followers.";
+      }
+      renderQuiet();
+    }
+
+    function renderQuiet() {
+      const summary = document.getElementById("quietSummary");
+      const listEl = document.getElementById("quietList");
+      listEl.innerHTML = "";
+
+      const interacted = new Set(
+        data.interactors
+          .split(/[\s,]+/)
+          .map(n => n.trim().replace(/^@/, "").toLowerCase())
+          .filter(Boolean)
+      );
+
+      if (followers.size === 0 || interacted.size === 0) {
+        summary.textContent = followers.size === 0
+          ? "Load your followers files to see this list."
+          : "Paste some usernames to see who never interacts.";
+        return;
+      }
+
+      const quiet = [...followers].filter(name => !interacted.has(name)).sort();
+      summary.textContent = quiet.length + " of " + followers.size + " followers aren't in your list of people who interacted.";
+
+      for (const name of quiet) {
+        const li = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = "https://www.instagram.com/" + encodeURIComponent(name) + "/";
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = "@" + name;
+        li.appendChild(link);
+        listEl.appendChild(li);
+      }
+    }
+
+    // ---------- Start up ----------
+
+    function renderAll() {
+      const list = postsWithNumbers();
+      renderStats(list);
+      renderTable(list);
+      renderChart(list);
+    }
+
+    loadSaved();
+    document.getElementById("followerCount").value = data.followerCount;
+    document.getElementById("interactors").value = data.interactors;
+
+    document.getElementById("postsInput").addEventListener("change", e => handlePostFiles(e.target.files));
+    document.getElementById("manualAdd").addEventListener("click", addManualPost);
+    document.getElementById("followerCount").addEventListener("input", e => {
+      data.followerCount = e.target.value;
+      save();
+      renderAll();
+    });
+    document.getElementById("followersInput").addEventListener("change", e => handleFollowerFiles(e.target.files));
+    document.getElementById("interactors").addEventListener("input", e => {
+      data.interactors = e.target.value;
+      save();
+      renderQuiet();
+    });
+
+    renderAll();
+    renderQuiet();
+  </script>
+
+</body>
+</html>
