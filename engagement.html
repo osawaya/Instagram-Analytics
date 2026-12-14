@@ -339,8 +339,8 @@
     <section>
       <h3>1. Load your posts</h3>
       <p>
-        In your Instagram export, find <code>posts_1</code> (usually in
-        <code>your_instagram_activity/media</code> or <code>your_instagram_activity/content</code>).
+        In your Instagram export, open <code>your_instagram_activity</code> → <code>media</code>
+        and choose <code>posts_1</code> (not <code>posts</code>, and not the pictures folder).
         The <code>.html</code> or <code>.json</code> version both work.
       </p>
       <input type="file" id="postsInput" accept=".json,.html,.htm,application/json,text/html" multiple>
@@ -504,8 +504,15 @@
         const ms = Date.parse(datePiece.match(DATE_PATTERN)[0]);
         if (isNaN(ms)) continue;
         const time = Math.floor(ms / 1000);
-        // The caption is every other piece of text in the block.
-        const caption = pieces.filter(p => p !== datePiece).join(" ");
+        // Use the post's heading as the caption if it has one. Otherwise use the other text.
+        // Instagram repeats the caption under every photo, so keep each line only once.
+        const heading = block.querySelector("h2");
+        const lines = heading
+          ? heading.textContent.split("\n")
+          : pieces.filter(p => p !== datePiece);
+        const caption = [...new Set(lines.map(l => l.trim()))]
+          .filter(l => l && !/^click for video:?$/i.test(l))
+          .join(" ");
         posts.push({ id: makeId(time, caption), time, caption });
       }
       return posts;
