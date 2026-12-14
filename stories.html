@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stories | Instagram Analytics</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #222;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(45deg, #f09433, #dc2743, #bc1888);
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+    }
+
+    header a {
+      color: white;
+      text-decoration: none;
+      margin-left: 1rem;
+    }
+
+    header a:hover {
+      text-decoration: underline;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .intro {
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 0.5rem;
+    }
+
+    .privacy {
+      font-size: 0.9rem;
+      color: #2e7d32;
+      margin-bottom: 1.5rem;
+    }
+
+    section {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    section p {
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 0.75rem;
+    }
+
+    code {
+      background: #f0f0f0;
+      padding: 0.1rem 0.3rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    .status {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+    }
+
+    .status.error {
+      color: #c62828;
+    }
+
+    .years {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .years button {
+      border: 1px solid #ccc;
+      background: white;
+      border-radius: 20px;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .years button.active {
+      background: #222;
+      color: white;
+      border-color: #222;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .stat .number {
+      font-size: 1.6rem;
+      font-weight: bold;
+    }
+
+    .stat .label {
+      color: #555;
+      font-size: 0.9rem;
+    }
+
+    .stat .detail {
+      color: #888;
+      font-size: 0.8rem;
+      margin-top: 0.25rem;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .two-col section {
+      margin-bottom: 0;
+    }
+
+    .chart-wrap {
+      position: relative;
+    }
+
+    svg.chart {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    svg.chart .grid {
+      stroke: #eee;
+      stroke-width: 1;
+    }
+
+    svg.chart .axis-label {
+      fill: #888;
+      font-size: 12px;
+    }
+
+    svg.chart .bar {
+      fill: #c13584;
+      pointer-events: none;
+    }
+
+    svg.chart .bar.highlight {
+      fill: #8e2462;
+    }
+
+    svg.chart .bar-hit {
+      fill: transparent;
+      cursor: pointer;
+    }
+
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: #222;
+      color: white;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      display: none;
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    ol.mentions {
+      padding-left: 1.5rem;
+    }
+
+    ol.mentions li {
+      padding: 0.35rem 0;
+      color: #555;
+    }
+
+    ol.mentions a {
+      color: #bc1888;
+      text-decoration: none;
+    }
+
+    .empty {
+      color: #888;
+    }
+
+    #results {
+      display: none;
+    }
+
+    footer {
+      background: #222;
+      color: #ccc;
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Instagram Analytics</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="followers.html">Followers</a>
+      <a href="engagement.html">Engagement</a>
+      <a href="stories.html">Stories</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2>Stories</h2>
+    <p class="intro">See how often you post stories, when you post them, and who you tag the most.</p>
+    <p class="privacy">🔒 Your file stays on your computer. Nothing is uploaded anywhere.</p>
+
+    <section>
+      <h3>Load your stories</h3>
+      <p>
+        In your Instagram export, open <code>your_instagram_activity</code> → <code>media</code>
+        and choose <code>stories</code> (the <code>.html</code> or <code>.json</code> version).
+        The page remembers your stories in this browser, so you only need to do this once.
+      </p>
+      <input type="file" id="storiesInput" accept=".json,.html,.htm,application/json,text/html">
+      <div class="status" id="storiesStatus"></div>
+    </section>
+
+    <div id="results">
+      <div class="years" id="yearButtons"></div>
+
+      <div class="stats">
+        <div class="stat"><div class="number" id="statTotal">0</div><div class="label">Stories</div><div class="detail" id="statSplit"></div></div>
+        <div class="stat"><div class="number" id="statPerMonth">0</div><div class="label">Per month (average)</div><div class="detail" id="statRange"></div></div>
+        <div class="stat"><div class="number" id="statBusiest">–</div><div class="label">Busiest month</div><div class="detail" id="statBusiestCount"></div></div>
+        <div class="stat"><div class="number" id="statStreak">0</div><div class="label">Longest streak (days)</div><div class="detail" id="statStreakDates"></div></div>
+      </div>
+
+      <section>
+        <h3>Stories per month</h3>
+        <p>Hover a bar to see the count.</p>
+        <div class="chart-wrap">
+          <svg class="chart" id="monthChart" role="img" aria-label="Stories per month"></svg>
+          <div class="tooltip"></div>
+        </div>
+      </section>
+
+      <div class="two-col">
+        <section>
+          <h3>By day of the week</h3>
+          <div class="chart-wrap">
+            <svg class="chart" id="dayChart" role="img" aria-label="Stories by day of the week"></svg>
+            <div class="tooltip"></div>
+          </div>
+        </section>
+        <section>
+          <h3>By time of day</h3>
+          <div class="chart-wrap">
+            <svg class="chart" id="timeChart" role="img" aria-label="Stories by time of day"></svg>
+            <div class="tooltip"></div>
+          </div>
+        </section>
+      </div>
+
+      <section style="margin-top: 1.5rem;">
+        <h3>Most tagged in your stories</h3>
+        <p>Accounts you @mentioned in your story captions.</p>
+        <ol class="mentions" id="mentionList"></ol>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Olivia</p>
+  </footer>
+
+  <script>
+    // ---------- Saving (in this browser only) ----------
+
+    const STORAGE_KEY = "igStoriesData";
+
+    // Each story: { time: seconds, video: true/false, caption: "..." }
+    let stories = [];
+    let selectedYear = "all";
+
+    function loadSaved() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(saved)) stories = saved;
+      } catch (err) {
+        // Storage isn't available. The page still works, it just won't remember.
+      }
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stories));
+      } catch (err) {
+        // Ignore; see above.
+      }
+    }
+
+    // ---------- Reading the export ----------
+
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    // Turns "Dec 01, 2026 11:19 pm" into a date (in your local time).
+    const DATE_TIME = /(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{1,2}), (\d{4}),? (\d{1,2}):(\d{2})\s?([ap]m)/i;
+
+    function parseExportDate(text) {
+      const m = text.match(DATE_TIME);
+      if (!m) return null;
+      let hour = parseInt(m[4], 10) % 12;
+      if (m[6].toLowerCase() === "pm") hour += 12;
+      const month = MONTHS.indexOf(m[1].slice(0, 3));
+      const date = new Date(parseInt(m[3], 10), month, parseInt(m[2], 10), hour, parseInt(m[5], 10));
+      return Math.floor(date.getTime() / 1000);
+    }
+
+    // Instagram's JSON export stores emoji and accents in a broken way. This fixes them.
+    function fixText(text) {
+      if (!text) return "";
+      try {
+        return decodeURIComponent(escape(text));
+      } catch (err) {
+        return text;
+      }
+    }
+
+    function readStoriesHtml(text) {
+      const doc = new DOMParser().parseFromString(text, "text/html");
+      const container = doc.querySelector("[role='main']") || doc.body;
+      const found = [];
+      for (const block of container.children) {
+        // The date the story was posted is in its own box at the end of each block.
+        const dateBox = block.querySelector("._a6-o") || block;
+        const time = parseExportDate(dateBox.textContent);
+        if (!time) continue;
+        const heading = block.querySelector("h2");
+        found.push({
+          time,
+          video: !!block.querySelector("video"),
+          caption: heading ? heading.textContent.trim() : ""
+        });
+      }
+      return found;
+    }
+
+    function readStoriesJson(json) {
+      const items = Array.isArray(json) ? json : (json.ig_stories || []);
+      return items
+        .filter(item => item.creation_timestamp)
+        .map(item => ({
+          time: item.creation_timestamp,
+          video: /\.(mp4|mov)$/i.test(item.uri || ""),
+          caption: fixText(item.title || "")
+        }));
+    }
+
+    async function handleFile(file) {
+      const status = document.getElementById("storiesStatus");
+      status.className = "status";
+      let found = [];
+      try {
+        const text = await file.text();
+        const isHtml = /\.html?$/i.test(file.name) || text.trimStart().startsWith("<");
+        found = isHtml ? readStoriesHtml(text) : readStoriesJson(JSON.parse(text));
+      } catch (err) {
+        found = [];
+      }
+
+      if (found.length === 0) {
+        status.className = "status error";
+        status.textContent = "Couldn't find any stories in that file. Make sure it's the stories file from your_instagram_activity/media.";
+        return;
+      }
+
+      stories = found.sort((a, b) => a.time - b.time);
+      save();
+      selectedYear = "all";
+      status.textContent = "Loaded " + stories.length + " stories.";
+      render();
+    }
+
+    // ---------- Calculations ----------
+
+    function toDate(story) {
+      return new Date(story.time * 1000);
+    }
+
+    function monthKey(date) {
+      return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
+    }
+
+    function monthLabel(key, short) {
+      const [year, month] = key.split("-");
+      return MONTHS[parseInt(month, 10) - 1] + (short ? " '" + year.slice(2) : " " + year);
+    }
+
+    function dayKey(date) {
+      return date.getFullYear() + "-" + (date.getMonth() + 1) + "-" + date.getDate();
+    }
+
+    function formatDay(date) {
+      return date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    // Every month from the first story to the last, so empty months show as 0.
+    function countByMonth(list) {
+      const counts = new Map();
+      if (list.length === 0) return counts;
+      const first = toDate(list[0]);
+      const last = toDate(list[list.length - 1]);
+      const cursor = new Date(first.getFullYear(), first.getMonth(), 1);
+      while (cursor <= last) {
+        counts.set(monthKey(cursor), 0);
+        cursor.setMonth(cursor.getMonth() + 1);
+      }
+      for (const story of list) {
+        const key = monthKey(toDate(story));
+        counts.set(key, (counts.get(key) || 0) + 1);
+      }
+      return counts;
+    }
+
+    // The most days in a row with at least one story.
+    function longestStreak(list) {
+      const days = [...new Set(list.map(s => dayKey(toDate(s))))]
+        .map(key => {
+          const [y, m, d] = key.split("-").map(Number);
+          return new Date(y, m - 1, d);
+        })
+        .sort((a, b) => a - b);
+
+      let best = { length: 0, start: null, end: null };
+      let start = 0;
+      for (let i = 0; i < days.length; i++) {
+        const continues = i > 0 && Math.round((days[i] - days[i - 1]) / 86400000) === 1;
+        if (!continues) start = i;
+        const length = i - start + 1;
+        if (length > best.length) best = { length, start: days[start], end: days[i] };
+      }
+      return best;
+    }
+
+    // ---------- Drawing ----------
+
+    // Draws a column chart. items: [{ label, value, tip }]
+    // showLabel(i) decides which x-axis labels to show.
+    function drawColumns(svgId, items, showLabel) {
+      const svg = document.getElementById(svgId);
+      const wrap = svg.parentElement;
+      const tooltip = wrap.querySelector(".tooltip");
+      const ns = "http://www.w3.org/2000/svg";
+      svg.innerHTML = "";
+
+      const width = svgId === "monthChart" ? 900 : 440;
+      const height = 260;
+      const pad = { top: 16, right: 12, bottom: 32, left: 40 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+      svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+
+      const maxValue = Math.max(1, ...items.map(i => i.value));
+      const step = niceStep(maxValue / 4);
+      const yMax = Math.ceil(maxValue / step) * step;
+      const y = v => pad.top + plotH - (v / yMax) * plotH;
+
+      for (let v = 0; v <= yMax; v += step) {
+        const line = document.createElementNS(ns, "line");
+        line.setAttribute("x1", pad.left);
+        line.setAttribute("x2", pad.left + plotW);
+        line.setAttribute("y1", y(v));
+        line.setAttribute("y2", y(v));
+        line.setAttribute("class", "grid");
+        svg.appendChild(line);
+
+        const label = document.createElementNS(ns, "text");
+        label.setAttribute("x", pad.left - 8);
+        label.setAttribute("y", y(v) + 4);
+        label.setAttribute("text-anchor", "end");
+        label.setAttribute("class", "axis-label");
+        label.textContent = v;
+        svg.appendChild(label);
+      }
+
+      const slot = plotW / items.length;
+      const barW = Math.max(2, Math.min(24, slot - 2));
+
+      items.forEach((item, i) => {
+        const cx = pad.left + slot * i + slot / 2;
+        const top = y(item.value);
+        const barH = y(0) - top;
+
+        const hit = document.createElementNS(ns, "rect");
+        hit.setAttribute("x", pad.left + slot * i);
+        hit.setAttribute("y", pad.top);
+        hit.setAttribute("width", slot);
+        hit.setAttribute("height", plotH);
+        hit.setAttribute("class", "bar-hit");
+        svg.appendChild(hit);
+
+        if (barH > 0) {
+          // Rounded top, square bottom
+          const r = Math.min(4, barW / 2, barH);
+          const x0 = cx - barW / 2;
+          const x1 = cx + barW / 2;
+          const bar = document.createElementNS(ns, "path");
+          bar.setAttribute("d",
+            "M" + x0 + "," + y(0) +
+            " L" + x0 + "," + (top + r) +
+            " Q" + x0 + "," + top + " " + (x0 + r) + "," + top +
+            " L" + (x1 - r) + "," + top +
+            " Q" + x1 + "," + top + " " + x1 + "," + (top + r) +
+            " L" + x1 + "," + y(0) + " Z");
+          bar.setAttribute("class", "bar");
+          svg.appendChild(bar);
+          hit.addEventListener("mouseenter", () => bar.classList.add("highlight"));
+          hit.addEventListener("mouseleave", () => bar.classList.remove("highlight"));
+        }
+
+        hit.addEventListener("mousemove", event => {
+          tooltip.textContent = item.tip;
+          tooltip.style.display = "block";
+          const box = wrap.getBoundingClientRect();
+          let left = event.clientX - box.left + 12;
+          if (left + tooltip.offsetWidth > box.width) left = event.clientX - box.left - tooltip.offsetWidth - 12;
+          tooltip.style.left = left + "px";
+          tooltip.style.top = (event.clientY - box.top - 10) + "px";
+        });
+        hit.addEventListener("mouseleave", () => {
+          tooltip.style.display = "none";
+        });
+
+        if (showLabel(i)) {
+          const label = document.createElementNS(ns, "text");
+          label.setAttribute("x", cx);
+          label.setAttribute("y", height - 10);
+          label.setAttribute("text-anchor", "middle");
+          label.setAttribute("class", "axis-label");
+          label.textContent = item.label;
+          svg.appendChild(label);
+        }
+      });
+    }
+
+    function niceStep(raw) {
+      if (raw <= 1) return 1;
+      const power = Math.pow(10, Math.floor(Math.log10(raw)));
+      const n = raw / power;
+      const nice = n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10;
+      return Math.max(1, nice * power);
+    }
+
+    function renderYearButtons() {
+      const years = [...new Set(stories.map(s => toDate(s).getFullYear()))].sort();
+      const container = document.getElementById("yearButtons");
+      container.innerHTML = "";
+      for (const year of ["all", ...years]) {
+        const button = document.createElement("button");
+        button.textContent = year === "all" ? "All time" : year;
+        if (String(year) === String(selectedYear)) button.classList.add("active");
+        button.addEventListener("click", () => {
+          selectedYear = year;
+          render();
+        });
+        container.appendChild(button);
+      }
+    }
+
+    function render() {
+      if (stories.length === 0) return;
+      document.getElementById("results").style.display = "block";
+      renderYearButtons();
+
+      const list = selectedYear === "all"
+        ? stories
+        : stories.filter(s => toDate(s).getFullYear() === selectedYear);
+
+      // Stat tiles
+      const videos = list.filter(s => s.video).length;
+      document.getElementById("statTotal").textContent = list.length;
+      document.getElementById("statSplit").textContent = (list.length - videos) + " photos · " + videos + " videos";
+
+      const months = countByMonth(list);
+      document.getElementById("statPerMonth").textContent = months.size ? (list.length / months.size).toFixed(1) : "0";
+      document.getElementById("statRange").textContent = list.length
+        ? formatDay(toDate(list[0])) + " – " + formatDay(toDate(list[list.length - 1]))
+        : "";
+
+      let busiest = null;
+      for (const [key, count] of months) {
+        if (!busiest || count > busiest.count) busiest = { key, count };
+      }
+      document.getElementById("statBusiest").textContent = busiest ? monthLabel(busiest.key) : "–";
+      document.getElementById("statBusiestCount").textContent = busiest ? busiest.count + " stories" : "";
+
+      const streak = longestStreak(list);
+      document.getElementById("statStreak").textContent = streak.length;
+      document.getElementById("statStreakDates").textContent = streak.length > 1
+        ? formatDay(streak.start) + " – " + formatDay(streak.end)
+        : (streak.start ? formatDay(streak.start) : "");
+
+      // Stories per month: label every January (or every month if showing one year)
+      const monthItems = [...months].map(([key, count]) => ({
+        label: monthLabel(key, selectedYear === "all"),
+        value: count,
+        tip: monthLabel(key) + ": " + count + (count === 1 ? " story" : " stories"),
+        key
+      }));
+      drawColumns("monthChart", monthItems, i =>
+        selectedYear !== "all" || monthItems[i].key.endsWith("-01") || i === 0);
+
+      // Day of the week (Monday first)
+      const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const fullDayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+      const dayCounts = [0, 0, 0, 0, 0, 0, 0];
+      for (const s of list) dayCounts[(toDate(s).getDay() + 6) % 7]++;
+      drawColumns("dayChart", dayCounts.map((count, i) => ({
+        label: dayNames[i],
+        value: count,
+        tip: fullDayNames[i] + ": " + count + (count === 1 ? " story" : " stories")
+      })), () => true);
+
+      // Time of day
+      const times = [
+        { label: "Morning", tip: "Morning (5am–12pm)", from: 5, to: 12 },
+        { label: "Afternoon", tip: "Afternoon (12–5pm)", from: 12, to: 17 },
+        { label: "Evening", tip: "Evening (5–9pm)", from: 17, to: 21 },
+        { label: "Night", tip: "Night (9pm–5am)", from: 21, to: 29 }
+      ];
+      const timeCounts = times.map(() => 0);
+      for (const s of list) {
+        let hour = toDate(s).getHours();
+        if (hour < 5) hour += 24;
+        const index = times.findIndex(t => hour >= t.from && hour < t.to);
+        if (index >= 0) timeCounts[index]++;
+      }
+      drawColumns("timeChart", times.map((t, i) => ({
+        label: t.label,
+        value: timeCounts[i],
+        tip: t.tip + ": " + timeCounts[i] + (timeCounts[i] === 1 ? " story" : " stories")
+      })), () => true);
+
+      // Most tagged accounts
+      const mentionCounts = new Map();
+      for (const s of list) {
+        const names = new Set((s.caption.match(/@([A-Za-z0-9._]+)/g) || [])
+          .map(m => m.slice(1).replace(/\.+$/, "").toLowerCase()));
+        for (const name of names) mentionCounts.set(name, (mentionCounts.get(name) || 0) + 1);
+      }
+      const topMentions = [...mentionCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
+      const listEl = document.getElementById("mentionList");
+      listEl.innerHTML = "";
+      if (topMentions.length === 0) {
+        const li = document.createElement("li");
+        li.className = "empty";
+        li.textContent = "No tags found.";
+        listEl.appendChild(li);
+      }
+      for (const [name, count] of topMentions) {
+        const li = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = "https://www.instagram.com/" + encodeURIComponent(name) + "/";
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = "@" + name;
+        li.appendChild(link);
+        li.append(" – " + count + (count === 1 ? " story" : " stories"));
+        listEl.appendChild(li);
+      }
+    }
+
+    // ---------- Start up ----------
+
+    document.getElementById("storiesInput").addEventListener("change", e => {
+      if (e.target.files[0]) handleFile(e.target.files[0]);
+    });
+
+    loadSaved();
+    if (stories.length) {
+      document.getElementById("storiesStatus").textContent = stories.length + " stories loaded from last time. Choose the file again to refresh them.";
+    }
+    render();
+  </script>
+
+</body>
+</html>
