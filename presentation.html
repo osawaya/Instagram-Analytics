@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Presentation | Olivia Sawaya</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #222;
+      background: #fafafa;
+    }
+
+    /* Only one slide shows at a time. The landing slide shows by default;
+       the takeaways slide shows when the address ends in #takeaways. */
+    .slide {
+      display: none;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    .slide:target,
+    main:not(:has(.slide:target)) #home {
+      display: flex;
+    }
+
+    /* Thin Instagram-colored bar across the top of each slide */
+    .slide::before {
+      content: "";
+      display: block;
+      height: 10px;
+      background: linear-gradient(90deg, #f09433, #dc2743, #bc1888);
+    }
+
+    .slide-inner {
+      flex: 1;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 3rem 3rem 2rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .title {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .title h1 {
+      font-size: 3.2rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .title p {
+      font-size: 1.3rem;
+      color: #666;
+    }
+
+    /* Landing slide: problem on the left, two cards on the right */
+    .hub {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .problem h2 {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #bc1888;
+      margin-bottom: 1.25rem;
+    }
+
+    .problem ol {
+      list-style: none;
+    }
+
+    .problem li {
+      font-size: 1.45rem;
+      line-height: 1.5;
+      padding: 1rem 0 1rem 1.25rem;
+      border-left: 4px solid #eee;
+      margin-bottom: 0.75rem;
+    }
+
+    .problem li strong {
+      display: block;
+      font-size: 1rem;
+      color: #666;
+      margin-bottom: 0.2rem;
+    }
+
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card {
+      display: block;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 2rem;
+      color: inherit;
+      text-decoration: none;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+
+    .card:hover,
+    .card:focus {
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .card h3 {
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card h3 span {
+      color: #bc1888;
+    }
+
+    .card p {
+      font-size: 1.15rem;
+      color: #555;
+      line-height: 1.5;
+    }
+
+    .card.solution {
+      border-top: 6px solid #dc2743;
+    }
+
+    .card.takeaways {
+      border-top: 6px solid #f09433;
+    }
+
+    /* Takeaways slide */
+    .takeaway-list {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .takeaway {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 2rem;
+    }
+
+    .takeaway .number {
+      font-size: 2.4rem;
+      font-weight: bold;
+      color: #bc1888;
+      margin-bottom: 0.5rem;
+    }
+
+    .takeaway h3 {
+      font-size: 1.4rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .takeaway p {
+      font-size: 1.2rem;
+      line-height: 1.55;
+      color: #444;
+    }
+
+    .slide-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2rem;
+      font-size: 1rem;
+    }
+
+    .slide-nav a {
+      color: #888;
+      text-decoration: none;
+    }
+
+    .slide-nav a:hover {
+      color: #222;
+      text-decoration: underline;
+    }
+
+    /* Smaller screens: stack everything */
+    @media (max-width: 800px) {
+      .slide-inner {
+        padding: 2rem 1.25rem;
+      }
+
+      .title h1 {
+        font-size: 2.2rem;
+      }
+
+      .hub,
+      .takeaway-list {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+
+      .problem li {
+        font-size: 1.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+
+    <!-- Slide 1: landing hub -->
+    <section class="slide" id="home">
+      <div class="slide-inner">
+        <div class="title">
+          <h1>Olivia Sawaya</h1>
+          <p>BMIS 235 · Final Project · Instagram Analytics</p>
+        </div>
+
+        <div class="hub">
+          <div class="problem">
+            <h2>The problem</h2>
+            <ol>
+              <li>
+                <strong>What's missing</strong>
+                Instagram doesn't show me who doesn't follow me back, how my posts compare, or how I use stories.
+              </li>
+              <li>
+                <strong>How I found it</strong>
+                Every app I found that answers these questions wants my Instagram password, which breaks Instagram's rules.
+              </li>
+              <li>
+                <strong>What "fixed" looks like</strong>
+                I load my own official Instagram export and get the answers in seconds, without my data leaving my computer.
+              </li>
+            </ol>
+          </div>
+
+          <div class="cards">
+            <a class="card solution" href="index.html">
+              <h3>The solution <span>→</span></h3>
+              <p>My live Instagram Analytics site: follower reciprocation, post engagement, and story habits.</p>
+            </a>
+            <a class="card takeaways" href="#takeaways">
+              <h3>Takeaways <span>→</span></h3>
+              <p>What I learned, my biggest lesson, and the hardest part.</p>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2: takeaways -->
+    <section class="slide" id="takeaways">
+      <div class="slide-inner">
+        <div class="title">
+          <h1>Takeaways</h1>
+          <p>Olivia Sawaya</p>
+        </div>
+
+        <div class="takeaway-list">
+          <div class="takeaway">
+            <div class="number">1</div>
+            <h3>What did this make me think?</h3>
+            <p>
+              Instagram will hand over all of my data, but not in a useful form.
+              The real work was turning a pile of files into answers I could actually use.
+            </p>
+          </div>
+          <div class="takeaway">
+            <div class="number">2</div>
+            <h3>The biggest lesson</h3>
+            <p>
+              Check your data before blaming the code. My follower list looked wrong
+              because my export only covered the past year, not because the page was broken.
+            </p>
+          </div>
+          <div class="takeaway">
+            <div class="number">3</div>
+            <h3>The hardest part</h3>
+            <p>
+              Finding the right files in a huge export. I got through it by comparing the
+              page's numbers to my real profile and searching the export folder step by step.
+            </p>
+          </div>
+        </div>
+
+        <div class="slide-nav">
+          <a href="#home">← Back to home</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>
