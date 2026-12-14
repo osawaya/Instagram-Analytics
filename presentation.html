@@ -47,14 +47,14 @@
       width: 100%;
       max-width: 1200px;
       margin: 0 auto;
-      padding: 3rem 3rem 2rem;
+      padding: 2.5rem 3rem 2rem;
       display: flex;
       flex-direction: column;
     }
 
     .title {
       text-align: center;
-      margin-bottom: 3rem;
+      margin-bottom: 2rem;
     }
 
     .title h1 {
@@ -91,7 +91,7 @@
     .problem li {
       font-size: 1.45rem;
       line-height: 1.5;
-      padding: 1rem 0 1rem 1.25rem;
+      padding: 0.75rem 0 0.75rem 1.25rem;
       border-left: 4px solid #eee;
       margin-bottom: 0.75rem;
     }
@@ -200,6 +200,25 @@
       text-decoration: underline;
     }
 
+    /* Shorter screens (like many projectors): shrink a little so the slide fits */
+    @media (max-height: 760px) and (min-width: 801px) {
+      .slide-inner {
+        padding-top: 1.75rem;
+      }
+
+      .title {
+        margin-bottom: 1.5rem;
+      }
+
+      .title h1 {
+        font-size: 2.8rem;
+      }
+
+      .problem li {
+        font-size: 1.3rem;
+      }
+    }
+
     /* Smaller screens: stack everything */
     @media (max-width: 800px) {
       .slide-inner {
@@ -243,7 +262,7 @@
               </li>
               <li>
                 <strong>How I found it</strong>
-                Every app I found that answers these questions wants my Instagram password, which breaks Instagram's rules.
+                Every app I found that answers these questions wants my Instagram password, which breaks Instagram's rules and makes my account more susceptible to getting hacked.
               </li>
               <li>
                 <strong>What "fixed" looks like</strong>
