@@ -75,10 +75,22 @@
       margin-bottom: 2rem;
     }
 
+    /* Two boxes per row; a box left on its own row is centered */
     .features {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       gap: 1rem;
+    }
+
+    .features .card {
+      flex: 0 1 calc(50% - 0.5rem);
+    }
+
+    @media (max-width: 600px) {
+      .features .card {
+        flex-basis: 100%;
+      }
     }
 
     .card {
@@ -131,10 +143,6 @@
         <h3>Engagement</h3>
         <p>Compare likes and comments across your posts.</p>
       </a>
-      <div class="card">
-        <h3>Top Posts</h3>
-        <p>Find out which posts performed best.</p>
-      </div>
       <a class="card" href="stories.html">
         <h3>Stories</h3>
         <p>See how often and when you post stories, and who you tag most.</p>
