@@ -240,6 +240,7 @@
         <code>followers_1</code> (plus <code>followers_2</code> and so on, if you have them)
         and <code>following</code>. Either the <code>.html</code> or <code>.json</code> versions work.
         You can select them all at once or drag them here.
+        The page remembers your lists in this browser, so you only need to do this once.
       </p>
       <input type="file" id="fileInput" accept=".json,.html,.htm,application/json,text/html" multiple>
       <p class="privacy" style="margin-top: 0.75rem;">🔒 Your files stay on your computer. Nothing is uploaded anywhere.</p>
@@ -277,6 +278,35 @@
     let following = new Map();
     let lists = { notFollowingBack: [], youDontFollowBack: [], mutual: [] };
     let currentList = "notFollowingBack";
+
+    // ---------- Saving (in this browser only) ----------
+
+    const STORAGE_KEY = "igFollowersData";
+
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          followers: [...followers],
+          following: [...following]
+        }));
+      } catch (err) {
+        // Storage isn't available (private window, etc.). The page still works, it just won't remember.
+      }
+    }
+
+    function loadSaved() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && saved.followers && saved.following) {
+          followers = new Map(saved.followers);
+          following = new Map(saved.following);
+          return followers.size > 0 && following.size > 0;
+        }
+      } catch (err) {
+        // Ignore; see above.
+      }
+      return false;
+    }
 
     const descriptions = {
       notFollowingBack: "Accounts you follow that don't follow you back. Dates show when you followed them.",
@@ -419,6 +449,7 @@
 
       status.textContent = "Loaded " + followers.size + " followers and " + following.size + " accounts you follow." +
         (skipped.length ? " Skipped: " + skipped.join(", ") + "." : "");
+      save();
       compare();
     }
 
@@ -522,6 +553,14 @@
 
     // Search
     document.getElementById("search").addEventListener("input", showList);
+
+    // Show the lists from last time, if there are any.
+    if (loadSaved()) {
+      document.getElementById("status").textContent =
+        followers.size + " followers and " + following.size +
+        " accounts you follow, loaded from last time. Choose your files again to refresh them.";
+      compare();
+    }
   </script>
 
 </body>
